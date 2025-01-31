@@ -1,5 +1,3 @@
-Добро пожаловать в Wiki
-
 # WEB CLI
 
 ## Send raw command
