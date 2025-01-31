@@ -1,9 +1,8 @@
 # WEB CLI
 
-## Send raw command
-Вы можете отправить UDS запрос в CAN в виде: 
+### **RAW**`adr`,`cmd`
 
-**RAW**`adr`,`cmd`
+Вы можете отправить UDS запрос в CAN в виде: 
 
 `adr` - десятичное значение адреса получателя `cmd` - HEX команда
 
@@ -15,10 +14,7 @@
 
 Например: `RAW18,1001,p500,1003,p100,1101` Отправит команду 0x1001, пауза 500мс, команда 0x1003, пауза 100мс, команда 0x1101
 
-## Команды отправляемые на дисплей
-
-## PS* - команды начинаются на PS
-
+## Команды отправляемые на дисплей `PS*`
 
 ### PSREBOOT
 
@@ -46,9 +42,9 @@
 	Возвращает: PS:Bval val-значение яркости (Пример: PS:B10)
 
 
-# BLE-Terminal
+# BLE-Terminal _Внимание! Команды case sensitive!_
 
-Внимание! Команды case sensitive!
+
 
 ## Запрос значений параметров
 
@@ -87,112 +83,182 @@ xx1 - 1 параметра возвращает >P1,0,mnP1,0,mxP1,0
 Если параметр ниже второго порога добавляется '!_'
 
 
-## Служебные команды
+## Служебные команды `DS*`
 
-DS* - команды начинаются на DS
+### DSD`addr`
 
-DSD12	Read DTC (DSD & ECU addr in INTEGER, not in HEX!) 
-	Возвращает список ошибок через запятую (DTC Found: 20,1F051A,20F217,135808,109001,113027,20F21A,1F0515,CD8488,20F20E,136805,1F4A10,1F400A,108004,100A04,101711,100225,10021D,123701,121001,102613)
+	DSD - запросить коды ошибок
+	addr - адрес блока в dec	
+	Возвращает: txt строку со списокм ошибок
+	Например: DSD18 > DTC Found: 20,1F051A,20F217,135808,109001,113027,20F21A,1F0515,CD8488,20F20E,136805,1F4A10,1F400A,108004,100A04,101711,100225,10021D,123701,121001,102613
 
-DSDC12	Clear DTC in DME (DSDC & ECU addr in INTEGER, not in HEX!) 
+### DSDC`addr`	
 
+	DSDC - стереть коды ошибок
+	addr - адрес блока в dec
+	Возвращает: txt строку с ответом OK или ошибку
 
-DSE	Get Ecu selected
-	Return: E1 (E & ECU #)
+### DSE
 
-DSES1	Set ECU: (DSES & ECU #)	
-	Return: S1 (S & ECU #) then restart 
+	DSE - запрос выбранного конфига
+	Возвращает: E1 (E & ECU #)
 
-DSB	Get Brightness value (0=100%)
-	Return: B100,1 (B & Value, Габариты 1=вкл/0=выкл)
+### DSES`nr`
 
-DSEL	Get Avaible ECU List
-	Return: Названия блоков через запятую
+	DSES	- установить номер активного конфига
+	nr	- число в dec
+	Возвращает:	S1 (S & ECU #) then restart 
 
-DSJ	Get full json settings for selected ECU
-	Return plain JSON serialized config
+### DSB
 
-DSJ1	Get json settings (only config.json)
-	Return plain JSON serialized config
+	DSB	- запросить яркость подсветки приборной панели и статус габаритов
+	Возвращает:	B100,1 (B & Value в % pwm от 0 до 100, Габариты 1=вкл/0=выкл)
 
-DSJ2	Get short json settings for selected ECU
-	Return plain JSON serialized config
+### DSEL	
+	DSEL	- запросить список доступных конфигов
+	Возвращает:	Названия блоков через запятую
 
-DSR12	Reset ECU (DSR and address) DSR12 for DME, DSRDF for all car (ECU addr in INTEGER, not in HEX!) 
+### DSJ	
+	DSJ	- запросить полный json активного конфига
+	Возвращает:	plain JSON serialized string
 
-DSIGN1	Put ignition on (DSIGN1) or off (DSIGN0)
+### DSJ1
+	
+	DSJ1	запросить config.json
+	Возвращает:	plain JSON serialized string
 
-DSLOG1	Turn ON/OFF (DSLOG1/DSLOG0) logging on host
+### DSJ2
 
-DSX	Get Experimental fn list
-	Use DSXnr to run (DSX1)
-	Return plain text of result
+	DSJ2	запросить укороченный вариант текущего конфига (только то, что необходимо Display)
+	Возвращает:	plain JSON serialized string
 
-DSA*
+### DSR`addr`
 
-DSALn		(n = 0 get list rep, 1 get list once)
-		Get list of names
-		Return plain text, saparated by ,
-		Or "EMPTY" if no values
+	DSR	- перезагрузка блока управления
+	addr	- адрес в dec
 
-DSAGn		(n = num of rep param list)
-		Get on/off value of selected param
-		Return Gn,val (n = number, val = value on/off = 0/1)
+### DSIGN`1/0`	
 
-DSASn,val	(n = num of rep param list, val = on/off = 0/1)
-		Set on/off value of selected param
-		Return Sn,val (n = number, val = value on/off = 0/1)
+	DSIGN	- управление зажиганием
+	1	- включить
+	0	- выключить
 
-DSAXn		(n = num of once param list) Return plain answer text
+### DSLOG`1/0`	
 
-
-
-DSSEC*
-
-DSSEC		Get secure status
-		Return SEC0 or SEC1
-
-DSSEC0		Turn off secure connection
-		Return SEC0
-
-DSSEC1,mac	Turn on secure connection
-		mac = plain mac string (Example: DSSEC1,34:85:18:8B:76:DD)
-		Return SEC1,mac string (SEC1,34:85:18:8B:76:DD)
-
-DSWRN*
-
-DSWRN		Get Alarm status
-		Return WRN0 or WRN1 or WRNF(not scanned)
-
-DSWRN0		Turn off Alarm
-		Return WRN0
-
-DSWRN1		Turn on Alarm
-		Return WRN1
-
-DSVER		Return version string
+	DSLOG	- управление логированием
+	1	- включить
+	0	- выключить
 
 
-DSSEAT		Get comfort seat status
-		Return SEAT0 or SEAT1 or SEATF if function is not avaible
+### DSX
+	
+	DSX	- Получить список экспериментальных команд
 
-DSSEAT0		Turn off comfort seat status
-		Return SEAT0
+### DSX`nr`	
 
-DSSEAT1		Turn on comfort seat status
-		Return SEAT1
+	DSX	- Выполнить экспериментальную команду
+	nr	- номер команды
+	Return:	plain text of result
 
-DSSTAT
-		Get overall system stat
-		Return OK
-		If any errors detected return ERR:int
+## DSA* - работа с кастомными командами из конфига
 
-DSMXRST
-		Reset Min/Max values
-		Return OK
+### DSAL`1/0`	
+
+	DSAL	- получить список доступных команд
+	0	- поворяемые команды
+	1	- разовые команды
+	Return:	plain text, saparated by ',' Or "EMPTY" if no values
+
+
+### DSAG`n`	
+
+	DSAG	- получить состояние повторяемой команды
+	n	- номер команды
+	1	- разовые команды
+	Return: Gn,val (n = number, val = value on/off = 0/1)
+
+### DSAS`n`,`1/0`
+
+
+	DSAS	- установить состояние повторяемой команды
+	n	- номер команды
+	1	- включить
+	0	- выключить
+	Return:	Gn,val (n = number, val = value on/off = 0/1)
 
 
 
-В случае ошибки возвращает ERR:код(dec):расшифровка Например: ERR:1:CAN_ERR_NO_RESPONSE
+### DSAX`n`
+	
+	DSAX	- выполнить разовую команду	
+	n	- номер команды (dec)
+	Return:	plain answer text
+
+
+
+### DSSEC		
+	
+	DSSEC	- запросить статус привязки к дисплею	
+	Return:	SEC0 or SEC1
+
+### DSSEC0
+
+	DSSEC0	- отключить привязку к дисплею
+	Return:	SEC0
+
+### DSSEC1,`mac`
+
+	DSSEC1	- включить привязку к дисплею
+	mac	- plain mac string 
+	Пример:	DSSEC1,34:85:18:8B:76:DD
+	Return: SEC1,mac (SEC1,34:85:18:8B:76:DD)
+
+
+### DSWRN	
+	
+	DSWRN	- запросить статус функции Dash Alarm
+	Return: WRN0 or WRN1 or WRNF(not scanned)
+
+### DSWRN`1/0`
+
+	DSWRN	- установить статус функции Dash Alarm 
+	1	- включить
+	0	- выключить
+	Return: WRN0 or WRN1 or WRNF(not scanned)
+
+
+### DSVER
+	
+	DSVER	- запросить информацию о версии прошивки
+	Return: version string
+
+
+### DSSEAT
+	
+	DSSEAT	- запросить статус функции комфортной посадки
+	Return: SEAT0 or SEAT1 or SEATF if function is not avaible
+
+### DSSEAT`1/0`
+
+	DSSEAT	- установить статус функции комфортной посадки
+	1	- включить
+	0	- выключить
+	Return: SEAT0 or SEAT1 or SEATF if function is not avaible
+
+
+### DSSTAT
+	
+	DSSTAT	- запросить статус общего состояния хоста
+	Return: OK	If any errors detected return ERR:int
+
+### DSMXRST
+
+	DSMXRST	- сбросить значения Min/Max
+	Return: OK
+
+
+
+## В случае ошибки возвращает ERR:код(dec):расшифровка 
+	Например: ERR:1:CAN_ERR_NO_RESPONSE
 По окончанию любого запроса отдается LF и затем '>'
 
